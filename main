@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ATM Interface</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(145deg, #001f3f, #003366);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.85);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+      color: #00ffcc;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 255, 255, 0.2);
+    }
+
+    h2 {
+      color: #00ffff;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 80%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 10px;
+      background-color: #002b36;
+      color: #00ffcc;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    button {
+      margin: 6px 4px;
+      padding: 10px 20px;
+      background: #00b3b3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #007777;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .output {
+      margin-top: 15px;
+      min-height: 40px;
+      font-weight: bold;
+    }
+
+    .success { color: #00ff99; }
+    .error { color: #ff4d4d; }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #ccc;
+    }
+
+    #withdrawSection {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="loginScreen">
+  <h2>ATM Login</h2>
+  <input type="text" id="cardNumber" placeholder="Card Number" maxlength="16" /><br>
+  <input type="password" id="pin" placeholder="4-digit PIN" maxlength="4" /><br>
+  <button onclick="login()">Login</button>
+  <div class="output" id="loginMessage"></div>
+  <div class="footer">© 2025 MyBank ATM</div>
+</div>
+
+<div class="container hidden" id="atmScreen">
+  <h2>Welcome to MyBank</h2>
+  <input type="number" id="amount" placeholder="Enter Amount ₹" /><br>
+  <button onclick="checkBalance()">Check Balance</button>
+  <button onclick="deposit()">Deposit</button>
+  <button onclick="toggleWithdraw()">Withdraw</button>
+  <button onclick="logout()">Logout</button>
+
+  <div id="withdrawSection" class="hidden">
+    <input type="password" id="withdrawPin" placeholder="Re-enter PIN" maxlength="4" /><br>
+    <input type="number" id="withdrawAmount" placeholder="Withdraw Amount ₹" /><br>
+    <button onclick="confirmWithdraw()">Confirm Withdraw</button>
+  </div>
+
+  <div class="output" id="atmOutput"></div>
+  <div class="footer">Transactions Secured • MyBank</div>
+</div>
+
+<script>
+  const correctCard = "1111222233334444";
+  const correctPin = "1234";
+  let balance = 5000;
+
+  function login() {
+    const card = document.getElementById("cardNumber").value;
+    const pin = document.getElementById("pin").value;
+    const message = document.getElementById("loginMessage");
+
+    if (card === correctCard && pin === correctPin) {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("atmScreen").classList.remove("hidden");
+      document.getElementById("atmOutput").innerHTML = `<span class="success">Login Successful</span>`;
+    } else {
+      message.innerHTML = `<span class="error">Invalid Card or PIN</span>`;
+    }
+  }
+
+  function checkBalance() {
+    document.getElementById("atmOutput").innerHTML =
+      `<span class="success">Your Balance: ₹${balance}</span>`;
+  }
+
+  function deposit() {
+    const amount = parseFloat(document.getElementById("amount").value);
+    if (amount > 0) {
+      balance += amount;
+      document.getElementById("atmOutput").innerHTML =
+        `<span class="success">₹${amount} Deposited. New Balance: ₹${balance}</span>`;
+    } else {
+      document.getElementById("atmOutput").innerHTML =
+        `<span class="error">Enter a valid deposit amount.</span>`;
+    }
+  }
+
+  function toggleWithdraw() {
+    const section = document.getElementById("withdrawSection");
+    section.classList.toggle("hidden");
+    document.getElementById("atmOutput").innerHTML = "";
+  }
+
+  function confirmWithdraw() {
+    const enteredPin = document.getElementById("withdrawPin").value;
+    const amount = parseFloat(document.getElementById("withdrawAmount").value);
+
+    if (enteredPin !== correctPin) {
+      document.getElementById("atmOutput").innerHTML =
+        `<span class="error">Incorrect PIN. Withdrawal Failed.</span>`;
+      return;
+    }
+
+    if (amount > 0 && amount <= balance) {
+      balance -= amount;
+      document.getElementById("atmOutput").innerHTML =
+        `<span class="success">Thanks! ₹${amount} Withdrawn. Remaining Balance: ₹${balance}</span>`;
+      document.getElementById("withdrawSection").classList.add("hidden");
+    } else {
+      document.getElementById("atmOutput").innerHTML =
+        `<span class="error">Invalid amount or insufficient balance.</span>`;
+    }
+  }
+
+  function logout() {
+    document.getElementById("cardNumber").value = "";
+    document.getElementById("pin").value = "";
+    document.getElementById("loginMessage").innerHTML = "";
+    document.getElementById("atmOutput").innerHTML = "";
+
+    document.getElementById("withdrawSection").classList.add("hidden");
+    document.getElementById("atmScreen").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>
